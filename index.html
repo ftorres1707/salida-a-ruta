@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Salida a Ruta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salida a Ruta">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{
+    --ink:#1E2330; --muted:#5C6477; --line:#DDE1EA; --bg:#F4F6FA; --card:#FFFFFF;
+    --blue:#2F6FED; --blue-d:#1D4FB8; --blue-l:#E8F0FE;
+    --green:#1A9E5C; --green-l:#E4F6EC; --red:#C62F3C; --amber-l:#FFF4DA;
+    --wa:#25D366;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%}
+  .app{max-width:560px;margin:0 auto;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header .in{max-width:560px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--blue-l);display:flex;align-items:center;justify-content:center;flex:none}
+  header h1{font-size:20px;margin:0;line-height:1.15}
+  header p{margin:0;font-size:13.5px;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .card h2 .n{width:24px;height:24px;border-radius:50%;background:var(--blue-l);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+  label.f{display:block;font-weight:700;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  input[type=text],input[type=date],input[type=search]{
+    width:100%;font:inherit;font-size:18px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
+    -webkit-appearance:none;appearance:none;min-height:52px}
+  input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-l)}
+  .field.bad input{border-color:var(--red)}
+  .err{display:none;color:var(--red);font-size:14px;margin-top:5px;font-weight:600}
+  .field.bad .err{display:block}
+  #patente{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+
+  /* comunas */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;max-height:236px;overflow:auto;padding:2px;margin-top:10px}
+  .chip{font:inherit;font-size:15px;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chosen{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:0}
+  .chosen span{display:inline-flex;align-items:center;gap:6px;background:var(--blue-l);color:var(--blue-d);font-weight:700;font-size:15px;border-radius:999px;padding:6px 6px 6px 12px}
+  .chosen button{border:none;background:#fff;color:var(--blue-d);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+  .hint{font-size:14px;color:var(--muted);margin-top:4px}
+  .addrow{display:flex;gap:8px;margin-top:10px}
+  .addrow input{flex:1}
+  .btn-add{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:0 14px;min-height:52px;cursor:pointer}
+
+  /* contadores */
+  .counter{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .counter:last-child{border-bottom:none}
+  .counter .lbl{font-weight:700}
+  .counter .lbl small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
+  .stepper{display:flex;align-items:center;gap:6px;flex:none}
+  .stepper button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:26px;font-weight:700;color:var(--blue);cursor:pointer;line-height:1}
+  .stepper button:active{background:var(--blue-l)}
+  .stepper input{width:64px;text-align:center;font:inherit;font-size:22px;font-weight:800;border:2px solid var(--line);border-radius:12px;height:48px;padding:0}
+  .total{display:flex;justify-content:space-between;align-items:center;background:var(--green-l);border-radius:12px;padding:12px 14px;margin-top:12px}
+  .total b{font-size:15px;color:#0E5C37}
+  .total span{font-size:28px;font-weight:800;color:#0E5C37}
+
+  /* vista previa */
+  pre#out{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.55;
+          background:#F9FAFC;border:1px dashed #B9C0CF;border-radius:12px;padding:14px;margin:0}
+  .btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:none;border-radius:14px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;padding:12px 16px;text-decoration:none}
+  .btn-wa{background:var(--wa);color:#0B3D20}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .btn-link{background:none;border:none;color:var(--muted);font:inherit;font-size:15px;text-decoration:underline;padding:10px;cursor:pointer}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
+         background:#fff;border:2px solid var(--green);color:#0E5C37;font-weight:700;border-radius:999px;padding:10px 18px;transition:.25s;pointer-events:none;z-index:20;box-shadow:0 4px 14px rgba(20,24,40,.15)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .warn{display:none;background:var(--amber-l);color:#6B4200;border-radius:12px;padding:10px 12px;font-size:14.5px;margin-top:10px}
+  .warn.show{display:block}
+  .nojs{background:#FFF4DA;color:#6B4200;border:2px solid #F2CF6B;border-radius:16px;padding:14px 16px;font-size:15.5px;margin-top:14px}
+  .nojs > b{display:block;font-size:17px;margin-bottom:4px}
+  html:not(.js) .home-btns{display:none}
+  .nojs ul{margin:8px 0 0;padding-left:20px}
+  .nojs li{margin-bottom:4px}
+  .inapp{display:none;background:var(--amber-l);color:#6B4200;border-radius:12px;padding:12px 14px;font-size:15px}
+  .inapp.show{display:block}
+
+  /* ---------- pantalla de inicio ---------- */
+  .view{display:none}
+  .view.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #home{min-height:100vh;min-height:100dvh;background:#EEF3FF;position:relative;overflow:hidden}
+  #home.active{display:flex;flex-direction:column}
+  .home-in{max-width:560px;width:100%;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+           display:flex;flex-direction:column;flex:1;position:relative;z-index:1}
+  .sky{position:absolute;top:calc(4px + env(safe-area-inset-top));right:-8px;width:170px;height:132px;z-index:0}
+  .daychip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 14px 7px 8px;
+           font-size:14px;font-weight:700;color:var(--blue-d);box-shadow:0 2px 8px rgba(30,40,90,.08)}
+  .daychip i{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+  .greet{font-size:clamp(34px,10vw,46px);line-height:1.05;font-weight:800;margin:22px 0 6px;letter-spacing:-.01em}
+  .greet span{color:var(--blue)}
+  .sub{font-size:17px;color:#3B4254;margin:0}
+  .truck{margin:18px auto 6px;width:100%;max-width:360px}
+  .last{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(30,40,90,.07);margin-top:8px}
+  .last b{display:block;font-size:13px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+  .last p{margin:0;font-size:15.5px}
+  .home-btns{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
+  .btn-main{background:var(--blue);color:#fff;font-size:20px;min-height:64px;border-radius:18px;box-shadow:0 6px 16px rgba(47,111,237,.3)}
+  .btn-main:active{background:var(--blue-d)}
+  .notme{align-self:center;background:none;border:none;color:var(--muted);font:inherit;font-size:14.5px;text-decoration:underline;padding:10px;cursor:pointer}
+  .install{display:none;align-items:center;gap:12px;background:#fff;border:2px solid var(--blue-l);border-radius:16px;padding:10px 12px;margin-top:12px;text-align:left;width:100%;font:inherit;cursor:pointer;color:var(--ink)}
+  .install.show{display:flex}
+  .install img{width:44px;height:44px;border-radius:11px;flex:none}
+  .install b{display:block;font-size:16px}
+  .install small{display:block;color:var(--muted);font-size:13.5px}
+  .sheet-bg{position:fixed;inset:0;background:rgba(20,24,40,.45);display:none;z-index:30;align-items:flex-end;justify-content:center}
+  .sheet-bg.show{display:flex}
+  .sheet{background:#fff;border-radius:22px 22px 0 0;max-width:560px;width:100%;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:0 0 12px;font-size:20px}
+  .sheet ol{margin:0 0 16px;padding-left:22px;font-size:16.5px}
+  .sheet li{margin-bottom:10px}
+  .ico{display:inline-flex;vertical-align:-4px;width:24px;height:24px;border-radius:6px;background:var(--blue-l);align-items:center;justify-content:center}
+  .back{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ================= INICIO ================= -->
+<section class="view active" id="home">
+  <svg class="sky" viewBox="0 0 180 140" aria-hidden="true">
+    <circle id="sun" cx="120" cy="58" r="34" fill="#FFC94D"/>
+    <g fill="#fff" opacity=".95"><circle cx="70" cy="92" r="16"/><circle cx="92" cy="84" r="22"/><circle cx="116" cy="94" r="15"/><rect x="62" y="94" width="62" height="14" rx="7"/></g>
+  </svg>
+  <div class="home-in">
+    <div class="daychip"><i id="dayIcon"></i><span id="dateTxt">Salida a ruta</span></div>
+    <h1 class="greet" id="greet">¡Hola!</h1>
+    <p class="sub" id="greetSub">¿Listo para salir a ruta? Registra tu salida en menos de un minuto.</p>
+
+    <svg class="truck" viewBox="0 0 360 170" role="img" aria-label="Camión de reparto en ruta">
+      <ellipse cx="180" cy="150" rx="170" ry="10" fill="#C9D6F2"/>
+      <rect x="0" y="146" width="360" height="6" rx="3" fill="#B7C5E6"/>
+      <rect x="40" y="148" width="40" height="3" rx="1.5" fill="#fff"/><rect x="160" y="148" width="40" height="3" rx="1.5" fill="#fff"/><rect x="280" y="148" width="40" height="3" rx="1.5" fill="#fff"/>
+      <rect x="40" y="40" width="190" height="92" rx="10" fill="#2F6FED"/>
+      <rect x="52" y="52" width="166" height="68" rx="6" fill="#4C84F2"/>
+      <text x="135" y="94" text-anchor="middle" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-weight="800" font-size="22" fill="#fff">EN RUTA</text>
+      <path d="M232 64h46c6 0 11 3 14 8l22 34c2 3 3 6 3 10v16H232z" fill="#1D4FB8"/>
+      <path d="M244 74h30c3 0 6 2 8 4l15 24h-53z" fill="#BFD4FF"/>
+      <rect x="306" y="116" width="14" height="8" rx="3" fill="#FFC94D"/>
+      <circle cx="90" cy="134" r="17" fill="#1E2330"/><circle cx="90" cy="134" r="7" fill="#DDE1EA"/>
+      <circle cx="270" cy="134" r="17" fill="#1E2330"/><circle cx="270" cy="134" r="7" fill="#DDE1EA"/>
+      <path d="M10 92h22M2 106h26M14 120h16" stroke="#9FB6E8" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+
+    <div class="last" id="lastBox" style="display:none">
+      <b>Tu última salida</b>
+      <p id="lastTxt"></p>
+    </div>
+
+    <div class="nojs" id="nojs">
+      <b>Esta vista no deja usar el formulario.</b>
+      Se abrió como vista previa dentro de WhatsApp, que no permite que la página funcione.
+      <ul>
+        <li><b>iPhone:</b> abre el enlace en <b>Safari</b> (botón de compartir → "Abrir en Safari").</li>
+        <li><b>Android:</b> toca ⋮ → <b>"Abrir en Chrome"</b>.</li>
+      </ul>
+    </div>
+
+    <div class="home-btns">
+      <button class="btn btn-main" type="button" id="start">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        Registrar salida a ruta
+      </button>
+      <button class="install" type="button" id="installBtn">
+        <img src="icon-192.png" alt="">
+        <span><b>Instalar como app</b><small>Deja el ícono en tu pantalla de inicio</small></span>
+      </button>
+      <button class="notme" type="button" id="notMe" style="display:none"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FORMULARIO ================= -->
+<div class="view" id="formView">
+<header>
+  <div class="in">
+    <button class="back" type="button" id="goHome" aria-label="Volver al inicio">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2F6FED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+    </div>
+    <div>
+      <h1>Salida de camión</h1>
+      <p id="formHello">Llena los datos y envía el reporte por WhatsApp</p>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+
+  <section class="card">
+    <h2><span class="n">1</span>Tripulación</h2>
+    <div class="field" id="f-chofer">
+      <label class="f" for="chofer">Chofer</label>
+      <input type="text" id="chofer" list="lista-chofer" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido">
+      <datalist id="lista-chofer"></datalist>
+      <div class="err">Escribe el nombre del chofer.</div>
+    </div>
+    <div class="field" id="f-peoneta">
+      <label class="f" for="peoneta">Peoneta</label>
+      <input type="text" id="peoneta" list="lista-peoneta" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido (o déjalo vacío)">
+      <datalist id="lista-peoneta"></datalist>
+    </div>
+    <div class="field" id="f-patente">
+      <label class="f" for="patente">Patente</label>
+      <input type="text" id="patente" list="lista-patente" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="Ej: AAAA12">
+      <datalist id="lista-patente"></datalist>
+      <div class="err">Revisa la patente (ej: AAAA12 o AA1234).</div>
+    </div>
+    <div class="field">
+      <label class="f" for="fecha">Fecha</label>
+      <input type="date" id="fecha">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Destino</h2>
+    <div class="field" id="f-destino" style="margin-bottom:0">
+      <label class="f" for="buscar">Toca las comunas de la ruta</label>
+      <div class="chosen" id="chosen"></div>
+      <input type="search" id="buscar" placeholder="Buscar comuna…" autocomplete="off" style="margin-top:8px">
+      <div class="chips" id="chips" role="group" aria-label="Comunas"></div>
+      <div class="addrow">
+        <input type="text" id="otra" placeholder="¿Otra? Escríbela aquí" autocapitalize="words">
+        <button type="button" class="btn-add" id="addOtra">Agregar</button>
+      </div>
+      <div class="err">Elige al menos una comuna.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Vuelta y puntos</h2>
+    <div class="counter">
+      <div class="lbl">Vuelta<small>N° de salida del día</small></div>
+      <div class="stepper"><button type="button" data-step="vuelta" data-d="-1" aria-label="Restar vuelta">−</button><input id="vuelta" type="text" inputmode="numeric" value="1" aria-label="Vuelta"><button type="button" data-step="vuelta" data-d="1" aria-label="Sumar vuelta">+</button></div>
+    </div>
+    <div class="counter">
+      <div class="lbl">Página web<small>Pedidos ecommerce</small></div>
+      <div class="stepper"><button type="button" data-step="web" data-d="-1" aria-label="Restar página web">−</button><input id="web" type="text" inputmode="numeric" value="0" aria-label="Puntos página web"><button type="button" data-step="web" data-d="1" aria-label="Sumar página web">+</button></div>
+    </div>
+    <div class="counter">
+      <div class="lbl">Horeca / Botillería<small>Clientes Horeca y botillerías</small></div>
+      <div class="stepper"><button type="button" data-step="horeca" data-d="-1" aria-label="Restar horeca">−</button><input id="horeca" type="text" inputmode="numeric" value="0" aria-label="Puntos horeca o botillería"><button type="button" data-step="horeca" data-d="1" aria-label="Sumar horeca">+</button></div>
+    </div>
+    <div class="total"><b>Puntos totales (se suman solos)</b><span id="totalTxt">0</span></div>
+    <div class="warn" id="warnPts">Los puntos están en 0. Revisa antes de enviar.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Revisa y envía</h2>
+    <pre id="out"></pre>
+    <div class="btns">
+      <div class="inapp" id="inapp">
+        <b>Estás viendo esta página dentro de otra app.</b> WhatsApp no deja abrir enlaces desde aquí. Toca los 3 puntos (⋮) arriba a la derecha y elige <b>"Abrir en Chrome"</b> (o Safari). Si no puedes, usa <b>Copiar texto</b> y pégalo en el chat.
+      </div>
+      <a class="btn btn-wa" href="https://wa.me/" target="_blank" rel="noopener" id="send">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+        Enviar por WhatsApp
+      </a>
+      <button class="btn btn-ghost" type="button" id="share" style="display:none">Compartir (elegir app)</button>
+      <button class="btn btn-ghost" type="button" id="copy">Copiar texto</button>
+      <button class="btn-link" type="button" id="newTrip">Nueva salida (mantiene chofer, peoneta y patente)</button>
+    </div>
+  </section>
+
+</main>
+</div>
+<div class="sheet-bg" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <h3 id="sheetTitle">Instalar en tu teléfono</h3>
+    <ol id="sheetSteps"></ol>
+    <button class="btn btn-main" type="button" id="sheetClose">Entendido</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var COMUNAS = ["Providencia","Las Condes","Vitacura","Lo Barnechea","Ñuñoa","La Reina","Santiago Centro","Peñalolén","Macul","La Florida",
+    "Huechuraba","Recoleta","Independencia","Conchalí","Quilicura","Renca","Quinta Normal","Estación Central","Cerrillos","Maipú",
+    "Pudahuel","Lo Prado","Cerro Navia","San Miguel","San Joaquín","Pedro Aguirre Cerda","La Cisterna","El Bosque","San Ramón","La Granja",
+    "Lo Espejo","La Pintana","Puente Alto","San Bernardo","Colina","Chicureo","Lampa","Padre Hurtado","Peñaflor","Talagante","Buin"];
+  var selected = [];
+
+  /* ---------- memoria del teléfono (opcional) ---------- */
+  function load(k, d){ try{ var v = localStorage.getItem("salida_"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem("salida_"+k, JSON.stringify(v)); }catch(e){} }
+
+  function fillList(id, arr){ $(id).innerHTML = arr.map(function(x){ return '<option value="'+esc(x)+'"></option>'; }).join(""); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function remember(key, val){
+    if(!val) return; var arr = load("hist_"+key, []);
+    arr = [val].concat(arr.filter(function(x){ return x.toLowerCase() !== val.toLowerCase(); })).slice(0,15);
+    save("hist_"+key, arr); fillList("lista-"+key, arr);
+  }
+  ["chofer","peoneta","patente"].forEach(function(k){ fillList("lista-"+k, load("hist_"+k, [])); });
+  var last = load("last", null);
+  if(last){ $("chofer").value = last.chofer||""; $("peoneta").value = last.peoneta||""; $("patente").value = last.patente||""; }
+
+  /* ---------- fecha ---------- */
+  function todayISO(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+  $("fecha").value = todayISO();
+  function fechaTxt(){
+    var v = $("fecha").value; if(!v) return "";
+    var p = v.split("-"); return p[2] + "-" + p[1] + "-" + p[0].slice(2);
+  }
+
+  /* ---------- comunas ---------- */
+  function renderChips(){
+    var q = norm($("buscar").value);
+    $("chips").innerHTML = COMUNAS.filter(function(c){ return !q || norm(c).indexOf(q) >= 0; })
+      .map(function(c){ var on = selected.indexOf(c) >= 0; return '<button type="button" class="chip" aria-pressed="'+on+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; }).join("");
+    $("chosen").innerHTML = selected.map(function(c,i){ return '<span>'+esc(c)+'<button type="button" aria-label="Quitar '+esc(c)+'" data-rm="'+i+'">×</button></span>'; }).join("");
+  }
+  function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+  $("chips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-c]"); if(!b) return;
+    var c = b.getAttribute("data-c"), i = selected.indexOf(c);
+    if(i >= 0) selected.splice(i,1); else selected.push(c);
+    $("f-destino").classList.remove("bad"); renderChips(); update();
+  });
+  $("chosen").addEventListener("click", function(e){
+    var b = e.target.closest("[data-rm]"); if(!b) return;
+    selected.splice(+b.getAttribute("data-rm"),1); renderChips(); update();
+  });
+  $("buscar").addEventListener("input", renderChips);
+  function addOtra(){
+    var v = $("otra").value.trim().replace(/\s+/g," "); if(!v) return;
+    v = v.replace(/\b\w/g, function(m){ return m.toUpperCase(); });
+    if(selected.indexOf(v) < 0) selected.push(v);
+    if(COMUNAS.indexOf(v) < 0){ COMUNAS.push(v); }
+    $("otra").value = ""; $("f-destino").classList.remove("bad"); renderChips(); update();
+  }
+  $("addOtra").addEventListener("click", addOtra);
+  $("otra").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addOtra(); } });
+
+  /* ---------- contadores ---------- */
+  function num(id){ var n = parseInt($(id).value.replace(/\D/g,""),10); return isNaN(n) ? 0 : n; }
+  document.querySelectorAll("[data-step]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-step"), min = id === "vuelta" ? 1 : 0;
+      $(id).value = Math.max(min, num(id) + (+b.getAttribute("data-d"))); update();
+    });
+  });
+  ["vuelta","web","horeca"].forEach(function(id){
+    $(id).addEventListener("input", function(){ this.value = this.value.replace(/\D/g,"").slice(0,3); update(); });
+    $(id).addEventListener("focus", function(){ this.select(); });
+  });
+  function two(n){ return (n < 10 ? "0" : "") + n; }
+
+  /* ---------- texto de salida ---------- */
+  function title(s){ return s.trim().replace(/\s+/g," "); }
+  function text(){
+    var web = num("web"), hor = num("horeca");
+    return [
+      "*FORMATO DE SALIDA A RUTA*",
+      "",
+      "Chofer: " + title($("chofer").value),
+      "Peoneta: " + (title($("peoneta").value) || "Sin peoneta"),
+      "Patente: " + $("patente").value.toUpperCase().replace(/[^A-Z0-9]/g,""),
+      "Fecha: " + fechaTxt(),
+      "Destino: " + selected.join(" / "),
+      "Vuelta: " + two(Math.max(1, num("vuelta"))),
+      "Puntos totales: " + two(web + hor),
+      "Página web: " + two(web),
+      "Puntos horeca/botillería: " + two(hor)
+    ].join("\n");
+  }
+  function update(){
+    var t = num("web") + num("horeca");
+    $("totalTxt").textContent = t;
+    $("warnPts").classList.toggle("show", t === 0);
+    // vista previa: muestra en negrita lo que WhatsApp pondrá en negrita (*texto*)
+    if($("send")) $("send").href = waUrl();
+    $("out").innerHTML = esc(text()).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
+  }
+  ["chofer","peoneta","patente","fecha"].forEach(function(id){
+    $(id).addEventListener("input", function(){ $("f-"+id) && $("f-"+id).classList.remove("bad"); update(); });
+  });
+  $("patente").addEventListener("input", function(){ var p = this.selectionStart; this.value = this.value.toUpperCase(); try{ this.setSelectionRange(p,p); }catch(e){} });
+
+  function validPatente(v){ v = v.toUpperCase().replace(/[^A-Z0-9]/g,""); return /^[A-Z]{4}\d{2}$/.test(v) || /^[A-Z]{2}\d{4}$/.test(v); }
+  function check(){
+    var ok = true, first = null;
+    function mark(id, good){ $(id).classList.toggle("bad", !good); if(!good){ ok = false; if(!first) first = $(id); } }
+    mark("f-chofer", title($("chofer").value).length >= 3);
+    mark("f-patente", validPatente($("patente").value));
+    mark("f-destino", selected.length > 0);
+    if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+    return ok;
+  }
+  function persist(){
+    var d = {chofer:title($("chofer").value), peoneta:title($("peoneta").value), patente:$("patente").value.toUpperCase().replace(/[^A-Z0-9]/g,"")};
+    save("last", d); remember("chofer", d.chofer); remember("peoneta", d.peoneta); remember("patente", d.patente);
+    var first = d.chofer.split(" ")[0] || "";
+    if(first) save("nombre", first.charAt(0).toUpperCase() + first.slice(1).toLowerCase());
+    save("lastTrip", {fecha:fechaTxt(), vuelta:two(Math.max(1,num("vuelta"))), destino:selected.join(" / "), puntos:num("web")+num("horeca"), patente:d.patente});
+    renderHome();
+  }
+  function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2000); }
+
+  /* ---------- envío ---------- */
+  var UA = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/i.test(UA);
+  // visor dentro de otra app (WhatsApp, Facebook, Instagram, etc.)
+  var inApp = /; wv\)|WhatsApp|FBAN|FBAV|Instagram|Line\//i.test(UA) || (isIOS && !/Safari/i.test(UA));
+  if(inApp) $("inapp").classList.add("show");
+  if(navigator.share) $("share").style.display = "flex";
+
+  function waUrl(){ return "https://api.whatsapp.com/send?text=" + encodeURIComponent(text()); }
+  function copyText(t, quiet){
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+      ta.remove(); if(!quiet) toast(ok ? "Texto copiado" : "No se pudo copiar");
+    }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(function(){ if(!quiet) toast("Texto copiado"); }, fallback); } else fallback();
+  }
+
+  $("send").addEventListener("click", function(e){
+    if(!check()){ e.preventDefault(); return; }
+    persist();
+    var t = text();
+    this.href = waUrl();
+    copyText(t, true);   // respaldo: el texto queda copiado por si WhatsApp no abre
+    if(inApp){ toast("Texto copiado. Pégalo en el chat de WhatsApp"); }
+    // se deja seguir el enlace normal (funciona en Chrome y Safari)
+  });
+  $("share").addEventListener("click", function(){
+    if(!check()) return;
+    persist();
+    navigator.share({text: text()}).catch(function(err){ if(err && err.name !== "AbortError"){ copyText(text()); } });
+  });
+  $("copy").addEventListener("click", function(){
+    if(!check()) return;
+    persist();
+    copyText(text());
+  });
+  $("newTrip").addEventListener("click", function(){
+    selected = []; $("buscar").value = ""; $("web").value = 0; $("horeca").value = 0;
+    $("vuelta").value = num("vuelta") + 1; $("fecha").value = todayISO();
+    renderChips(); update(); window.scrollTo({top:0, behavior:"smooth"}); toast("Lista para la vuelta " + two(num("vuelta")));
+  });
+
+  /* ---------- pantalla de inicio ---------- */
+  var DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  function momento(){
+    var h = new Date().getHours();
+    if(h >= 5 && h < 12) return {saludo:"Buenos días", sky:"#DCE8FF", sun:"#FFC94D", sunR:34, icon:"#FFC94D", bg:"#EEF3FF"};
+    if(h >= 12 && h < 20) return {saludo:"Buenas tardes", sky:"#FFE7CC", sun:"#FF9F43", sunR:38, icon:"#FF9F43", bg:"#FFF5EA"};
+    return {saludo:"Buenas noches", sky:"#E3E0FA", sun:"#FFF3C4", sunR:26, icon:"#8C7AE6", bg:"#F1EFFD"};
+  }
+  function renderHome(){
+    var m = momento(), d = new Date(), nombre = load("nombre", "");
+    $("greet").innerHTML = esc(m.saludo) + (nombre ? ",<br><span>" + esc(nombre) + "</span>" : "");
+    $("dateTxt").textContent = DIAS[d.getDay()].replace(/^./, function(c){ return c.toUpperCase(); }) + " " + d.getDate() + " de " + MESES[d.getMonth()];
+    $("dayIcon").style.background = m.icon;
+    $("sun").setAttribute("fill", m.sun); $("sun").setAttribute("r", m.sunR);
+    $("home").style.background = m.bg;
+    $("greetSub").textContent = nombre ? "¿Listo para salir a ruta? Registra tu salida en menos de un minuto." : "Bienvenido. Registra la salida del camión en menos de un minuto.";
+    $("formHello").textContent = nombre ? m.saludo + ", " + nombre + ". Llena los datos y envía el reporte." : "Llena los datos y envía el reporte por WhatsApp";
+    var lt = load("lastTrip", null);
+    $("lastBox").style.display = lt ? "block" : "none";
+    if(lt) $("lastTxt").textContent = lt.fecha + " · Vuelta " + lt.vuelta + " · " + lt.puntos + " puntos" + (lt.destino ? " · " + lt.destino : "");
+    $("notMe").style.display = nombre ? "block" : "none";
+    $("notMe").textContent = "¿No eres " + nombre + "? Toca aquí";
+  }
+  function show(id){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id === id); });
+    window.scrollTo(0,0);
+  }
+  $("start").addEventListener("click", function(){ $("fecha").value = todayISO(); update(); show("formView"); });
+  $("goHome").addEventListener("click", function(){ renderHome(); show("home"); });
+  $("notMe").addEventListener("click", function(){
+    try{ ["nombre","last","lastTrip"].forEach(function(k){ localStorage.removeItem("salida_"+k); }); }catch(e){}
+    $("chofer").value = ""; $("peoneta").value = ""; $("patente").value = "";
+    renderHome(); update(); toast("Listo, ingresa tus datos");
+  });
+  setInterval(renderHome, 60000);
+
+  /* ---------- instalar como app ---------- */
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var deferred = null;
+  var SHARE_SVG = '<span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D4FB8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+  function openSheet(html){ $("sheetSteps").innerHTML = html; $("sheet").classList.add("show"); }
+  $("sheetClose").addEventListener("click", function(){ $("sheet").classList.remove("show"); });
+  $("sheet").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("show"); });
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; if(!standalone) $("installBtn").classList.add("show"); });
+  window.addEventListener("appinstalled", function(){ $("installBtn").classList.remove("show"); toast("¡App instalada!"); });
+  if(!standalone && location.protocol.indexOf("http") === 0 && !inApp && (isIOS || /Android/i.test(UA))) $("installBtn").classList.add("show");
+  $("installBtn").addEventListener("click", function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; }); return; }
+    if(isIOS){
+      openSheet('<li>Abajo en Safari, toca el botón <b>Compartir</b> ' + SHARE_SVG + '.</li>' +
+                '<li>Baja y toca <b>"Agregar a inicio"</b>.</li>' +
+                '<li>Toca <b>"Agregar"</b>. Quedará el ícono <b>Salida a Ruta</b> en tu pantalla.</li>');
+    } else {
+      openSheet('<li>En Chrome, toca los <b>3 puntos ⋮</b> arriba a la derecha.</li>' +
+                '<li>Toca <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li>' +
+                '<li>Confirma. Quedará el ícono <b>Salida a Ruta</b> en tu pantalla.</li>');
+    }
+  });
+  if("serviceWorker" in navigator && location.protocol === "https:"){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+
+  document.documentElement.classList.add("js");
+  $("nojs").style.display = "none";   // si esto corre, el formulario funciona
+  renderHome();
+  renderChips(); update();
+})();
+</script>
+</body>
+</html>
