@@ -1,6 +1,6 @@
 /* Salida a Ruta: guarda la app en el teléfono para que abra aunque no haya señal.
    Al publicar una versión nueva, cambia el número de VERSION para que todos la reciban. */
-const VERSION = "salida-a-ruta-v1";
+const VERSION = "salida-a-ruta-v2";
 const ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./maskable-512.png",
   "./apple-touch-icon.png", "./favicon-48.png"];
