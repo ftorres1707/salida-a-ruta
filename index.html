@@ -56,6 +56,31 @@
   .hint{font-size:14px;color:var(--muted);margin-top:4px}
   .addrow{display:flex;gap:8px;margin-top:10px}
   .addrow input{flex:1}
+  .chip .x{display:none;margin-left:6px;font-weight:800;color:var(--red)}
+  .editing .chip .x{display:inline}
+  .editing .chip{border-style:dashed}
+  .listtools{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px}
+  .listtools .hint{margin:0}
+  .linkbtn{background:none;border:none;color:var(--blue);font:inherit;font-weight:700;font-size:14.5px;padding:8px 0;cursor:pointer;text-decoration:underline}
+  .empty{font-size:14.5px;color:var(--muted);background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px}
+  .btn-share{background:var(--wa);color:#0B3D20;flex-direction:column;gap:2px;min-height:72px}
+  .btn-share .t{display:flex;align-items:center;gap:10px;font-size:20px}
+  .btn-share small{font-size:14px;font-weight:600;opacity:.85}
+  .btn-copy.second{background:#fff;color:var(--ink);border:2px solid var(--line);min-height:60px}
+  .btn-copy.second .t{font-size:18px}
+  .btn-copy{background:var(--wa);color:#0B3D20;flex-direction:column;gap:2px;min-height:72px}
+  .btn-copy .t{display:flex;align-items:center;gap:10px;font-size:20px}
+  .btn-copy small{font-size:14px;font-weight:600;opacity:.85}
+  .btn-copy:active{filter:brightness(.95)}
+  .done{display:none;border-radius:16px;padding:16px;margin-top:4px}
+  .done.show{display:block;animation:fade .25s ease}
+  .done.ok{background:var(--green-l);border:2px solid #9FDDBB;color:#0E5C37}
+  .done.fail{background:var(--amber-l);border:2px solid #F2CF6B;color:#6B4200}
+  .done h3{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:10px}
+  .done h3 i{width:32px;height:32px;border-radius:50%;background:#1A9E5C;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .done ol{margin:0;padding-left:22px;font-size:16.5px;color:var(--ink)}
+  .done li{margin-bottom:8px}
+  .done textarea{width:100%;min-height:220px;font:inherit;font-size:15px;border:2px solid #F2CF6B;border-radius:12px;padding:10px;margin-top:10px;background:#fff;color:var(--ink)}
   .btn-add{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:0 14px;min-height:52px;cursor:pointer}
 
   /* contadores */
@@ -198,7 +223,7 @@
     </div>
     <div>
       <h1>Salida de camión</h1>
-      <p id="formHello">Llena los datos y envía el reporte por WhatsApp</p>
+      <p id="formHello">Llena los datos, copia el mensaje y pégalo en WhatsApp</p>
     </div>
   </div>
 </header>
@@ -206,7 +231,26 @@
 <main class="app">
 
   <section class="card">
-    <h2><span class="n">1</span>Tripulación</h2>
+    <h2><span class="n">1</span>Cliente</h2>
+    <div class="field" id="f-cliente" style="margin-bottom:0">
+      <label class="f" for="nuevoCliente">¿De qué cliente es la mercadería?<span class="hint" style="display:block;font-weight:400">Toca el cliente. Si no está, escríbelo y toca Agregar: quedará guardado.</span></label>
+      <div class="chosen" id="cliChosen"></div>
+      <div class="chips" id="cliChips" role="group" aria-label="Clientes"></div>
+      <div class="empty" id="cliEmpty">Todavía no hay clientes guardados. Escribe el primero aquí abajo.</div>
+      <div class="addrow">
+        <input type="text" id="nuevoCliente" placeholder="Escribe el cliente" autocomplete="off" autocapitalize="words">
+        <button type="button" class="btn-add" id="addCli">Agregar</button>
+      </div>
+      <div class="listtools" id="cliTools" style="display:none">
+        <span class="hint">Puedes elegir más de uno.</span>
+        <button type="button" class="linkbtn" id="cliEdit">Editar lista</button>
+      </div>
+      <div class="err">Elige o escribe el cliente.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Tripulación</h2>
     <div class="field" id="f-chofer">
       <label class="f" for="chofer">Chofer</label>
       <input type="text" id="chofer" list="lista-chofer" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido">
@@ -231,7 +275,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">2</span>Destino</h2>
+    <h2><span class="n">3</span>Destino</h2>
     <div class="field" id="f-destino" style="margin-bottom:0">
       <label class="f" for="buscar">Toca las comunas de la ruta</label>
       <div class="chosen" id="chosen"></div>
@@ -246,7 +290,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">3</span>Vuelta y puntos</h2>
+    <h2><span class="n">4</span>Vuelta y puntos</h2>
     <div class="counter">
       <div class="lbl">Vuelta<small>N° de salida del día</small></div>
       <div class="stepper"><button type="button" data-step="vuelta" data-d="-1" aria-label="Restar vuelta">−</button><input id="vuelta" type="text" inputmode="numeric" value="1" aria-label="Vuelta"><button type="button" data-step="vuelta" data-d="1" aria-label="Sumar vuelta">+</button></div>
@@ -264,18 +308,38 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">4</span>Revisa y envía</h2>
+    <h2><span class="n">5</span>Revisa y copia</h2>
     <pre id="out"></pre>
     <div class="btns">
-      <div class="inapp" id="inapp">
-        <b>Estás viendo esta página dentro de otra app.</b> WhatsApp no deja abrir enlaces desde aquí. Toca los 3 puntos (⋮) arriba a la derecha y elige <b>"Abrir en Chrome"</b> (o Safari). Si no puedes, usa <b>Copiar texto</b> y pégalo en el chat.
+      <button class="btn btn-share" type="button" id="shareBtn" style="display:none">
+        <span class="t"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</span>
+        <small>Elige WhatsApp y el chat o grupo</small>
+      </button>
+      <button class="btn btn-copy" type="button" id="copy">
+        <span class="t"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar mensaje</span>
+        <small>Después pégalo en WhatsApp</small>
+      </button>
+
+      <div class="done ok" id="doneOk" role="status" aria-live="polite">
+        <h3><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>¡Mensaje copiado!</h3>
+        <ol>
+          <li>Sal de esta app y abre <b>WhatsApp</b>.</li>
+          <li>Entra al <b>chat o grupo</b> donde se informan las salidas.</li>
+          <li><b>Mantén presionado</b> el cuadro donde se escribe y toca <b>Pegar</b>.</li>
+          <li>Toca <b>Enviar</b>. ¡Listo!</li>
+        </ol>
       </div>
-      <a class="btn btn-wa" href="https://wa.me/" target="_blank" rel="noopener" id="send">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/></svg>
-        Enviar por WhatsApp
-      </a>
-      <button class="btn btn-ghost" type="button" id="share" style="display:none">Compartir (elegir app)</button>
-      <button class="btn btn-ghost" type="button" id="copy">Copiar texto</button>
+
+      <div class="done fail" id="doneFail" role="status" aria-live="polite">
+        <h3>El teléfono no dejó copiar solo</h3>
+        <ol>
+          <li><b>Mantén presionado</b> el texto de abajo.</li>
+          <li>Toca <b>Seleccionar todo</b> y luego <b>Copiar</b>.</li>
+          <li>Abre WhatsApp, entra al chat, mantén presionado y toca <b>Pegar</b>.</li>
+        </ol>
+        <textarea id="manualText" readonly aria-label="Mensaje para copiar"></textarea>
+      </div>
+
       <button class="btn-link" type="button" id="newTrip">Nueva salida (mantiene chofer, peoneta y patente)</button>
     </div>
   </section>
@@ -300,6 +364,7 @@
     "Pudahuel","Lo Prado","Cerro Navia","San Miguel","San Joaquín","Pedro Aguirre Cerda","La Cisterna","El Bosque","San Ramón","La Granja",
     "Lo Espejo","La Pintana","Puente Alto","San Bernardo","Colina","Chicureo","Lampa","Padre Hurtado","Peñaflor","Talagante","Buin"];
   var selected = [];
+  var cliSel = [];          // clientes elegidos para esta salida
 
   /* ---------- memoria del teléfono (opcional) ---------- */
   function load(k, d){ try{ var v = localStorage.getItem("salida_"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
@@ -315,6 +380,55 @@
   ["chofer","peoneta","patente"].forEach(function(k){ fillList("lista-"+k, load("hist_"+k, [])); });
   var last = load("last", null);
   if(last){ $("chofer").value = last.chofer||""; $("peoneta").value = last.peoneta||""; $("patente").value = last.patente||""; }
+
+  /* ---------- cliente (dueño de la mercadería) ---------- */
+  function cliList(){ return load("clientes_guardados", []); }
+  function sameName(a, b){ return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+  var editing = false;
+  function renderCli(){
+    var list = cliList();
+    $("cliChips").innerHTML = list.map(function(c){
+      var on = cliSel.some(function(x){ return sameName(x, c); });
+      return '<button type="button" class="chip" aria-pressed="'+on+'" data-cli="'+esc(c)+'">'+esc(c)+'<span class="x" aria-hidden="true">×</span></button>';
+    }).join("");
+    $("cliChips").classList.toggle("editing", editing);
+    $("cliChosen").innerHTML = cliSel.map(function(c,i){ return '<span>'+esc(c)+'<button type="button" aria-label="Quitar '+esc(c)+'" data-clirm="'+i+'">×</button></span>'; }).join("");
+    $("cliEmpty").style.display = list.length ? "none" : "block";
+    $("cliTools").style.display = list.length ? "flex" : "none";
+    $("cliEdit").textContent = editing ? "Listo" : "Editar lista";
+  }
+  function addCli(){
+    var v = $("nuevoCliente").value.trim().replace(/\s+/g," "); if(!v) return;
+    var list = cliList(), existing = list.filter(function(c){ return sameName(c, v); })[0];
+    if(!existing){ list.push(v); save("clientes_guardados", list); existing = v; }
+    if(!cliSel.some(function(x){ return sameName(x, existing); })) cliSel.push(existing);
+    $("nuevoCliente").value = ""; $("f-cliente").classList.remove("bad");
+    renderCli(); update(); toast(existing + " guardado");
+  }
+  $("addCli").addEventListener("click", addCli);
+  $("nuevoCliente").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addCli(); } });
+  $("cliChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-cli]"); if(!b) return;
+    var c = b.getAttribute("data-cli");
+    if(editing){   // en modo editar, tocar un cliente lo borra de la lista guardada
+      save("clientes_guardados", cliList().filter(function(x){ return !sameName(x, c); }));
+      cliSel = cliSel.filter(function(x){ return !sameName(x, c); });
+      renderCli(); update(); toast(c + " eliminado de la lista"); return;
+    }
+    var i = -1; cliSel.forEach(function(x,k){ if(sameName(x, c)) i = k; });
+    if(i >= 0) cliSel.splice(i,1); else cliSel.push(c);
+    $("f-cliente").classList.remove("bad"); renderCli(); update();
+  });
+  $("cliChosen").addEventListener("click", function(e){
+    var b = e.target.closest("[data-clirm]"); if(!b) return;
+    cliSel.splice(+b.getAttribute("data-clirm"),1); renderCli(); update();
+  });
+  $("cliEdit").addEventListener("click", function(){
+    editing = !editing; renderCli();
+    if(editing) toast("Toca un cliente para borrarlo de la lista");
+  });
+  // al abrir, deja elegido el último cliente usado (si sigue en la lista)
+  cliSel = load("last_cliente", []).filter(function(c){ return cliList().some(function(x){ return sameName(x, c); }); });
 
   /* ---------- fecha ---------- */
   function todayISO(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
@@ -374,6 +488,7 @@
     return [
       "*FORMATO DE SALIDA A RUTA*",
       "",
+      "Cliente: " + cliSel.join(" / "),
       "Chofer: " + title($("chofer").value),
       "Peoneta: " + (title($("peoneta").value) || "Sin peoneta"),
       "Patente: " + $("patente").value.toUpperCase().replace(/[^A-Z0-9]/g,""),
@@ -390,7 +505,6 @@
     $("totalTxt").textContent = t;
     $("warnPts").classList.toggle("show", t === 0);
     // vista previa: muestra en negrita lo que WhatsApp pondrá en negrita (*texto*)
-    if($("send")) $("send").href = waUrl();
     $("out").innerHTML = esc(text()).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
   }
   ["chofer","peoneta","patente","fecha"].forEach(function(id){
@@ -402,6 +516,7 @@
   function check(){
     var ok = true, first = null;
     function mark(id, good){ $(id).classList.toggle("bad", !good); if(!good){ ok = false; if(!first) first = $(id); } }
+    mark("f-cliente", cliSel.length > 0);
     mark("f-chofer", title($("chofer").value).length >= 3);
     mark("f-patente", validPatente($("patente").value));
     mark("f-destino", selected.length > 0);
@@ -410,6 +525,7 @@
   }
   function persist(){
     var d = {chofer:title($("chofer").value), peoneta:title($("peoneta").value), patente:$("patente").value.toUpperCase().replace(/[^A-Z0-9]/g,"")};
+    save("last_cliente", cliSel);
     save("last", d); remember("chofer", d.chofer); remember("peoneta", d.peoneta); remember("patente", d.patente);
     var first = d.chofer.split(" ")[0] || "";
     if(first) save("nombre", first.charAt(0).toUpperCase() + first.slice(1).toLowerCase());
@@ -423,42 +539,66 @@
   var isIOS = /iPhone|iPad|iPod/i.test(UA);
   // visor dentro de otra app (WhatsApp, Facebook, Instagram, etc.)
   var inApp = /; wv\)|WhatsApp|FBAN|FBAV|Instagram|Line\//i.test(UA) || (isIOS && !/Safari/i.test(UA));
-  if(inApp) $("inapp").classList.add("show");
-  if(navigator.share) $("share").style.display = "flex";
-
-  function waUrl(){ return "https://api.whatsapp.com/send?text=" + encodeURIComponent(text()); }
-  function copyText(t, quiet){
-    function fallback(){
-      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
-      var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
-      ta.remove(); if(!quiet) toast(ok ? "Texto copiado" : "No se pudo copiar");
-    }
-    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(function(){ if(!quiet) toast("Texto copiado"); }, fallback); } else fallback();
+  function showDone(ok, t){
+    $("doneOk").classList.toggle("show", ok);
+    $("doneFail").classList.toggle("show", !ok);
+    if(!ok){ $("manualText").value = t; }
+    setTimeout(function(){ (ok ? $("doneOk") : $("doneFail")).scrollIntoView({behavior:"smooth", block:"center"}); }, 50);
+    if(!ok) setTimeout(function(){ try{ $("manualText").focus(); $("manualText").select(); }catch(e){} }, 400);
   }
-
-  $("send").addEventListener("click", function(e){
-    if(!check()){ e.preventDefault(); return; }
-    persist();
-    var t = text();
-    this.href = waUrl();
-    copyText(t, true);   // respaldo: el texto queda copiado por si WhatsApp no abre
-    if(inApp){ toast("Texto copiado. Pégalo en el chat de WhatsApp"); }
-    // se deja seguir el enlace normal (funciona en Chrome y Safari)
-  });
-  $("share").addEventListener("click", function(){
+  function legacyCopy(t){
+    var ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.width = "1px"; ta.style.height = "1px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    // iOS necesita un rango de selección explícito
+    var range = document.createRange(); range.selectNodeContents(ta);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    ta.select(); ta.setSelectionRange(0, t.length);
+    var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+    sel.removeAllRanges(); ta.remove();
+    return ok;
+  }
+  function copyText(t){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(t).then(function(){ showDone(true, t); }, function(){ showDone(legacyCopy(t), t); });
+    } else {
+      showDone(legacyCopy(t), t);
+    }
+  }
+  /* ---------- compartir: abre el menú del teléfono (WhatsApp, Gmail, etc.) ---------- */
+  if(navigator.share){
+    $("shareBtn").style.display = "flex";
+    $("copy").classList.add("second");                       // copiar pasa a ser la opción de respaldo
+    $("copy").querySelector("small").textContent = "Si Compartir no funciona, copia y pega en WhatsApp";
+  }
+  $("shareBtn").addEventListener("click", function(){
     if(!check()) return;
     persist();
-    navigator.share({text: text()}).catch(function(err){ if(err && err.name !== "AbortError"){ copyText(text()); } });
+    var t = text();
+    // respaldo silencioso: el mensaje también queda copiado
+    try{ if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).catch(function(){}); }catch(e){}
+    navigator.share({text: t}).then(function(){
+      $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show");
+      toast("Mensaje compartido");
+    }).catch(function(err){
+      if(err && err.name === "AbortError") return;            // el chofer cerró el menú
+      copyText(t);                                            // si el teléfono no deja compartir, se copia
+    });
   });
+
   $("copy").addEventListener("click", function(){
     if(!check()) return;
     persist();
     copyText(text());
   });
+  // si se cambia algo después de copiar, se oculta el aviso para no enviar una versión vieja
+  document.addEventListener("input", function(e){ if(e.target.id !== "manualText"){ $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show"); } });
+  document.addEventListener("click", function(e){ if(e.target.closest("[data-step],[data-c],[data-rm],[data-cli],[data-clirm]")){ $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show"); } });
   $("newTrip").addEventListener("click", function(){
     selected = []; $("buscar").value = ""; $("web").value = 0; $("horeca").value = 0;
     $("vuelta").value = num("vuelta") + 1; $("fecha").value = todayISO();
+    $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show");
     renderChips(); update(); window.scrollTo({top:0, behavior:"smooth"}); toast("Lista para la vuelta " + two(num("vuelta")));
   });
 
@@ -493,7 +633,8 @@
   $("start").addEventListener("click", function(){ $("fecha").value = todayISO(); update(); show("formView"); });
   $("goHome").addEventListener("click", function(){ renderHome(); show("home"); });
   $("notMe").addEventListener("click", function(){
-    try{ ["nombre","last","lastTrip"].forEach(function(k){ localStorage.removeItem("salida_"+k); }); }catch(e){}
+    cliSel = []; renderCli();
+    try{ ["nombre","last","lastTrip","last_cliente"].forEach(function(k){ localStorage.removeItem("salida_"+k); }); }catch(e){}
     $("chofer").value = ""; $("peoneta").value = ""; $("patente").value = "";
     renderHome(); update(); toast("Listo, ingresa tus datos");
   });
@@ -528,7 +669,7 @@
   document.documentElement.classList.add("js");
   $("nojs").style.display = "none";   // si esto corre, el formulario funciona
   renderHome();
-  renderChips(); update();
+  renderCli(); renderChips(); update();
 })();
 </script>
 </body>
