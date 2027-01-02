@@ -273,7 +273,26 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">2</span>Tripulación</h2>
+    <h2><span class="n">2</span>Empresa de transporte</h2>
+    <div class="field" id="f-transporte" style="margin-bottom:0">
+      <label class="f" for="nuevoTransporte">¿Qué empresa de transporte hace la ruta?<span class="hint" style="display:block;font-weight:400">Toca la empresa. Si no está, escríbela y toca Agregar: quedará guardada.</span></label>
+      <div class="chosen" id="trChosen"></div>
+      <div class="chips" id="trChips" role="group" aria-label="Empresas de transporte"></div>
+      <div class="empty" id="trEmpty">Todavía no hay empresas guardadas. Escribe la primera aquí abajo.</div>
+      <div class="addrow">
+        <input type="text" id="nuevoTransporte" placeholder="Escribe la empresa" autocomplete="off" autocapitalize="words">
+        <button type="button" class="btn-add" id="addTr">Agregar</button>
+      </div>
+      <div class="listtools" id="trTools" style="display:none">
+        <span class="hint">Puedes elegir más de una.</span>
+        <button type="button" class="linkbtn" id="trEdit">Editar lista</button>
+      </div>
+      <div class="err">Elige o escribe la empresa de transporte.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Tripulación</h2>
     <div class="field" id="f-chofer">
       <label class="f" for="chofer">Chofer</label>
       <input type="text" id="chofer" list="lista-chofer" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido">
@@ -298,7 +317,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">3</span>Destino</h2>
+    <h2><span class="n">4</span>Destino</h2>
     <div class="field" id="f-destino" style="margin-bottom:0">
       <label class="f" for="buscar">Toca las comunas de la ruta</label>
       <div class="chosen" id="chosen"></div>
@@ -313,7 +332,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">4</span>Vuelta y puntos</h2>
+    <h2><span class="n">5</span>Vuelta y puntos</h2>
     <div class="counter">
       <div class="lbl">Vuelta<small>N° de salida del día</small></div>
       <div class="stepper"><button type="button" data-step="vuelta" data-d="-1" aria-label="Restar vuelta">−</button><input id="vuelta" type="text" inputmode="numeric" value="1" aria-label="Vuelta"><button type="button" data-step="vuelta" data-d="1" aria-label="Sumar vuelta">+</button></div>
@@ -331,7 +350,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="n">5</span>Revisa y copia</h2>
+    <h2><span class="n">6</span>Revisa y copia</h2>
     <pre id="out"></pre>
     <div class="btns">
       <button class="btn btn-share" type="button" id="shareBtn" style="display:none">
@@ -439,7 +458,8 @@
     "Pudahuel","Lo Prado","Cerro Navia","San Miguel","San Joaquín","Pedro Aguirre Cerda","La Cisterna","El Bosque","San Ramón","La Granja",
     "Lo Espejo","La Pintana","Puente Alto","San Bernardo","Colina","Chicureo","Lampa","Padre Hurtado","Peñaflor","Talagante","Buin"];
   var selected = [];
-  var cliSel = [];          // clientes elegidos para esta salida
+  var cliSel = [];
+  var trSel = [];           // empresas de transporte elegidas para esta salida          // clientes elegidos para esta salida
 
   /* ---------- memoria del teléfono (opcional) ---------- */
   function load(k, d){ try{ var v = localStorage.getItem("salida_"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
@@ -505,6 +525,54 @@
   // al abrir, deja elegido el último cliente usado (si sigue en la lista)
   cliSel = load("last_cliente", []).filter(function(c){ return cliList().some(function(x){ return sameName(x, c); }); });
 
+  /* ---------- empresa de transporte ---------- */
+  function trList(){ return load("transportes_guardados", []); }
+  var trEditing = false;
+  function renderTr(){
+    var list = trList();
+    $("trChips").innerHTML = list.map(function(c){
+      var on = trSel.some(function(x){ return sameName(x, c); });
+      return '<button type="button" class="chip" aria-pressed="'+on+'" data-tr="'+esc(c)+'">'+esc(c)+'<span class="x" aria-hidden="true">×</span></button>';
+    }).join("");
+    $("trChips").classList.toggle("editing", trEditing);
+    $("trChosen").innerHTML = trSel.map(function(c,i){ return '<span>'+esc(c)+'<button type="button" aria-label="Quitar '+esc(c)+'" data-trrm="'+i+'">×</button></span>'; }).join("");
+    $("trEmpty").style.display = list.length ? "none" : "block";
+    $("trTools").style.display = list.length ? "flex" : "none";
+    $("trEdit").textContent = trEditing ? "Listo" : "Editar lista";
+  }
+  function addTr(){
+    var v = $("nuevoTransporte").value.trim().replace(/\s+/g," "); if(!v) return;
+    var list = trList(), existing = list.filter(function(c){ return sameName(c, v); })[0];
+    if(!existing){ list.push(v); save("transportes_guardados", list); existing = v; }
+    if(!trSel.some(function(x){ return sameName(x, existing); })) trSel.push(existing);
+    $("nuevoTransporte").value = ""; $("f-transporte").classList.remove("bad");
+    renderTr(); update(); toast(existing + " guardado");
+  }
+  $("addTr").addEventListener("click", addTr);
+  $("nuevoTransporte").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addTr(); } });
+  $("trChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-tr]"); if(!b) return;
+    var c = b.getAttribute("data-tr");
+    if(trEditing){   // en modo editar, tocar una empresa la borra de la lista guardada
+      save("transportes_guardados", trList().filter(function(x){ return !sameName(x, c); }));
+      trSel = trSel.filter(function(x){ return !sameName(x, c); });
+      renderTr(); update(); toast(c + " eliminado de la lista"); return;
+    }
+    var i = -1; trSel.forEach(function(x,k){ if(sameName(x, c)) i = k; });
+    if(i >= 0) trSel.splice(i,1); else trSel.push(c);
+    $("f-transporte").classList.remove("bad"); renderTr(); update();
+  });
+  $("trChosen").addEventListener("click", function(e){
+    var b = e.target.closest("[data-trrm]"); if(!b) return;
+    trSel.splice(+b.getAttribute("data-trrm"),1); renderTr(); update();
+  });
+  $("trEdit").addEventListener("click", function(){
+    trEditing = !trEditing; renderTr();
+    if(trEditing) toast("Toca una empresa para borrarla de la lista");
+  });
+  // al abrir, deja elegida la última empresa usada (si sigue en la lista)
+  trSel = load("last_transporte", []).filter(function(c){ return trList().some(function(x){ return sameName(x, c); }); });
+
   /* ---------- fecha ---------- */
   function todayISO(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
   $("fecha").value = todayISO();
@@ -564,6 +632,7 @@
       "*FORMATO DE SALIDA A RUTA*",
       "",
       "Cliente: " + cliSel.join(" / "),
+      "Empresa de transporte: " + trSel.join(" / "),
       "Chofer: " + title($("chofer").value),
       "Peoneta: " + (title($("peoneta").value) || "Sin peoneta"),
       "Patente: " + $("patente").value.toUpperCase().replace(/[^A-Z0-9]/g,""),
@@ -592,6 +661,7 @@
     var ok = true, first = null;
     function mark(id, good){ $(id).classList.toggle("bad", !good); if(!good){ ok = false; if(!first) first = $(id); } }
     mark("f-cliente", cliSel.length > 0);
+    mark("f-transporte", trSel.length > 0);
     mark("f-chofer", title($("chofer").value).length >= 3);
     mark("f-patente", validPatente($("patente").value));
     mark("f-destino", selected.length > 0);
@@ -601,6 +671,7 @@
   function persist(){
     var d = {chofer:title($("chofer").value), peoneta:title($("peoneta").value), patente:$("patente").value.toUpperCase().replace(/[^A-Z0-9]/g,"")};
     save("last_cliente", cliSel);
+    save("last_transporte", trSel);
     save("last", d); remember("chofer", d.chofer); remember("peoneta", d.peoneta); remember("patente", d.patente);
     var first = d.chofer.split(" ")[0] || "";
     if(first) save("nombre", first.charAt(0).toUpperCase() + first.slice(1).toLowerCase());
@@ -670,7 +741,7 @@
   });
   // si se cambia algo después de copiar, se oculta el aviso para no enviar una versión vieja
   document.addEventListener("input", function(e){ if(e.target.id !== "manualText"){ $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show"); } });
-  document.addEventListener("click", function(e){ if(e.target.closest("[data-step],[data-c],[data-rm],[data-cli],[data-clirm]")){ $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show"); } });
+  document.addEventListener("click", function(e){ if(e.target.closest("[data-step],[data-c],[data-rm],[data-cli],[data-clirm],[data-tr],[data-trrm]")){ $("doneOk").classList.remove("show"); $("doneFail").classList.remove("show"); } });
   $("newTrip").addEventListener("click", function(){
     selected = []; $("buscar").value = ""; $("web").value = 0; $("horeca").value = 0;
     $("vuelta").value = num("vuelta") + 1; $("fecha").value = todayISO();
@@ -682,7 +753,7 @@
   function trips(){ return load("historial", []); }
   function saveTrip(d){
     var t = {
-      fecha: $("fecha").value || todayISO(), cliente: cliSel.slice(), chofer: d.chofer, peoneta: d.peoneta,
+      fecha: $("fecha").value || todayISO(), cliente: cliSel.slice(), transporte: trSel.slice(), chofer: d.chofer, peoneta: d.peoneta,
       patente: d.patente, destino: selected.slice(), vuelta: Math.max(1, num("vuelta")), web: num("web"), horeca: num("horeca"), ts: Date.now()
     };
     // un mismo formato enviado dos veces (o corregido) cuenta una sola salida: misma fecha, patente y vuelta
@@ -803,8 +874,8 @@
 
     // --- tabla de detalle (mismas columnas que la Hoja1 de la proforma)
     var cols = [
-      {h:"CLIENTE", w:26}, {h:"FECHA", w:20}, {h:"RUTA", w:56}, {h:"PATENTE", w:18}, {h:"CONDUCTOR", w:30}, {h:"PEONETA", w:30},
-      {h:"WEB", w:12, a:"right"}, {h:"HORECA", w:15, a:"right"}, {h:"TOTAL", w:13, a:"right"}, {h:"OBSERVACIÓN", w:0}
+      {h:"CLIENTE", w:24}, {h:"TRANSPORTE", w:26}, {h:"FECHA", w:19}, {h:"RUTA", w:48}, {h:"PATENTE", w:17}, {h:"CONDUCTOR", w:28}, {h:"PEONETA", w:28},
+      {h:"WEB", w:11, a:"right"}, {h:"HORECA", w:14, a:"right"}, {h:"TOTAL", w:12, a:"right"}, {h:"OBSERVACIÓN", w:0}
     ];
     var used = cols.reduce(function(a,c){ return a + c.w; }, 0); cols[cols.length-1].w = W - 2*M - used;
     function tableHead(){
@@ -820,7 +891,7 @@
     list.forEach(function(t, i){
       var obs = (t.vuelta >= 2 ? "2DA VUELTA " : "") + (t.web + t.horeca) + " PEDIDOS";
       var vals = [
-        (t.cliente || []).join(" / ").toUpperCase() || "SIN CLIENTE", fmtFecha(t.fecha), (t.destino || []).join(", ").toUpperCase(),
+        (t.cliente || []).join(" / ").toUpperCase() || "SIN CLIENTE", (t.transporte || []).join(" / ").toUpperCase() || "-", fmtFecha(t.fecha), (t.destino || []).join(", ").toUpperCase(),
         t.patente, (t.chofer || "").toUpperCase(), (t.peoneta || "SIN PEONETA").toUpperCase(),
         String(t.web), String(t.horeca), String(t.web + t.horeca), obs
       ];
@@ -838,7 +909,7 @@
     doc.setFillColor(LIGHT[0],LIGHT[1],LIGHT[2]); doc.rect(M, y, W - 2*M, 7, "F");
     doc.setFont("helvetica","bold"); doc.setTextColor(INK[0],INK[1],INK[2]);
     var xt = M; cols.forEach(function(c, k){
-      var v = k === 0 ? "TOTAL" : k === 6 ? String(st.web) : k === 7 ? String(st.horeca) : k === 8 ? String(st.total) : k === 9 ? st.salidas + " SALIDAS" : "";
+      var v = k === 0 ? "TOTAL" : k === 7 ? String(st.web) : k === 8 ? String(st.horeca) : k === 9 ? String(st.total) : k === 10 ? st.salidas + " SALIDAS" : "";
       if(v) doc.text(v, c.a === "right" ? xt + c.w - 2 : xt + 2, y + 4.8, {align: c.a === "right" ? "right" : "left"});
       xt += c.w;
     });
@@ -919,8 +990,8 @@
   $("start").addEventListener("click", function(){ $("fecha").value = todayISO(); update(); show("formView"); });
   $("goHome").addEventListener("click", function(){ renderHome(); show("home"); });
   $("notMe").addEventListener("click", function(){
-    cliSel = []; renderCli();
-    try{ ["nombre","last","lastTrip","last_cliente"].forEach(function(k){ localStorage.removeItem("salida_"+k); }); }catch(e){}
+    cliSel = []; renderCli(); trSel = []; renderTr();
+    try{ ["nombre","last","lastTrip","last_cliente","last_transporte"].forEach(function(k){ localStorage.removeItem("salida_"+k); }); }catch(e){}
     $("chofer").value = ""; $("peoneta").value = ""; $("patente").value = "";
     renderHome(); update(); toast("Listo, ingresa tus datos");
   });
@@ -955,7 +1026,7 @@
   document.documentElement.classList.add("js");
   $("nojs").style.display = "none";   // si esto corre, el formulario funciona
   renderHome();
-  renderCli(); renderChips(); update();
+  renderCli(); renderTr(); renderChips(); update();
 })();
 </script>
 <script>/** @license
